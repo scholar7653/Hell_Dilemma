@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地獄二選一 😈 同學會派對特別版</title>
+    <meta name="description" content="專為同學會設計的「地獄二選一」網頁小遊戲，豐富題庫、自訂內梗、派對投影模式，瞬間炒熱聚會氣氛！">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Canvas Particle Background -->
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="glass-panel">
+            <div class="logo-section">
+                <h1>地獄二選一 😈</h1>
+                <p>同學會派對特別版 • 考驗友情與底線的終極抉擇</p>
+            </div>
+            <div class="control-buttons">
+                <button id="mode-toggle-btn" class="btn btn-primary" title="切換遊戲模式">
+                    <span>🎮 一般挑戰模式</span>
+                </button>
+                <button id="btn-open-creator" class="btn" title="管理自訂題目">
+                    <span>✏️ 自訂內梗</span>
+                </button>
+                <button id="btn-open-punishment" class="btn btn-accent-a" title="抽選地獄處罰">
+                    <span>🔥 懲罰輪盤</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Category selector -->
+        <div class="category-bar glass-panel">
+            <div class="category-tab active" data-category="all">全部題目</div>
+            <div class="category-tab" data-category="reunion">同學會回憶 🏫</div>
+            <div class="category-tab" data-category="absurd">荒謬日常 🌀</div>
+            <div class="category-tab" data-category="social">社交死亡 😳</div>
+            <div class="category-tab" data-category="custom">自訂內梗 ✏️</div>
+        </div>
+
+        <!-- Dilemma Arena -->
+        <section class="arena-section" id="arena">
+            <!-- VS badge -->
+            <div class="vs-badge">VS</div>
+
+            <!-- Option A Card -->
+            <div class="dilemma-card glass-panel option-a" id="card-a" data-option="a">
+                <div class="card-indicator">選項 A</div>
+                <div class="card-text" id="text-a">載入中...</div>
+                <div class="card-stats" id="stats-a">
+                    <div class="percentage-display" id="percent-a">0%</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="bar-a"></div>
+                    </div>
+                    <div class="vote-count" id="votes-a">0 票</div>
+                </div>
+            </div>
+
+            <!-- Option B Card -->
+            <div class="dilemma-card glass-panel option-b" id="card-b" data-option="b">
+                <div class="card-indicator">選項 B</div>
+                <div class="card-text" id="text-b">載入中...</div>
+                <div class="card-stats" id="stats-b">
+                    <div class="percentage-display" id="percent-b">0%</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="bar-b"></div>
+                    </div>
+                    <div class="vote-count" id="votes-b">0 票</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Game Controls -->
+        <footer class="game-controls glass-panel">
+            <!-- Timer container for Party Mode (hidden by default) -->
+            <div class="timer-container" id="timer-container" style="display: none;">
+                <div class="timer-ring">
+                    <svg>
+                        <circle class="timer-ring-bg" cx="22" cy="22" r="18" />
+                        <circle class="timer-ring-progress" id="timer-progress" cx="22" cy="22" r="18" />
+                    </svg>
+                    <div class="timer-text" id="timer-text">15</div>
+                </div>
+                <span>討論時間</span>
+            </div>
+
+            <!-- Next Button & Reveal Results Button -->
+            <div id="next-btn-container">
+                <button id="action-btn" class="btn btn-primary animated-bounce">
+                    <span>下一題 😈</span>
+                </button>
+            </div>
+
+            <!-- Tip Text -->
+            <div class="reveal-tip" id="interaction-tip">
+                <span>💡 點擊上方卡片進行選擇！</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Commentary Toast -->
+    <div class="commentary-toast" id="commentary-toast">這決定太地獄了吧...</div>
+
+    <!-- Modal 1: Creator & Custom Questions -->
+    <div class="modal-overlay" id="creator-modal">
+        <div class="modal-content glass-panel">
+            <button class="modal-close" id="creator-close">&times;</button>
+            <h2 class="modal-title">✏️ 自訂同學會內梗題目</h2>
+            
+            <form id="custom-question-form" onsubmit="return false;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="input-option-a">選項 A 內容 (烈焰紅)</label>
+                        <textarea class="form-control" id="input-option-a" placeholder="例如：大雄今天買單，並且現場向大夥表演生吞檸檬" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="input-option-b">選項 B 內容 (冰霜藍)</label>
+                        <textarea class="form-control" id="input-option-b" placeholder="例如：胖虎現場唱開場曲，並且每個人都要跟著唱和" required></textarea>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="input-category">題目分類</label>
+                    <select class="form-control" id="input-category">
+                        <option value="reunion">同學會回憶 🏫</option>
+                        <option value="absurd">荒謬日常 🌀</option>
+                        <option value="social">社交死亡 😳</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                    添加至自訂題庫
+                </button>
+            </form>
+
+            <h3 class="modal-title" style="font-size: 1.2rem; margin-top: 24px; margin-bottom: 8px;">
+                📋 已儲存的自訂題目 (<span id="custom-count">0</span>)
+            </h3>
+            <div class="custom-list-container" id="custom-questions-list">
+                <!-- Custom list items will be injected here -->
+                <div style="padding: 20px; text-align: center; color: var(--text-muted);">
+                    目前沒有自訂題目，快把同學的黑歷史寫進去吧！
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Punishment / Dare Board -->
+    <div class="modal-overlay" id="punishment-modal">
+        <div class="modal-content glass-panel" style="max-width: 450px;">
+            <button class="modal-close" id="punishment-close">&times;</button>
+            <h2 class="modal-title">🔥 地獄懲罰輪盤</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; text-align: center;">
+                這題的「少數派」或「猶豫最久的人」將面臨以下審判：
+            </p>
+            
+            <div class="punishment-panel">
+                <div class="punishment-wheel-outer subtle-spinning" id="punishment-wheel">
+                    <!-- Deco lines for pizza shape -->
+                    <div class="wheel-decorations">
+                        <div class="decor-line"></div>
+                        <div class="decor-line"></div>
+                        <div class="decor-line"></div>
+                        <div class="decor-line"></div>
+                    </div>
+                    <div class="wheel-display-text" id="punishment-text">準備接受審判...</div>
+                </div>
+                
+                <button id="btn-spin" class="btn btn-primary btn-accent-a" style="padding: 12px 32px; font-size: 1.1rem; width: 80%; justify-content: center;">
+                    🔮 開始抽罰！
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Game Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
